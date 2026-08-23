@@ -345,6 +345,10 @@ in
     (removeMakeFlag "ZLIB_NG=1")
   ])
 
+  (for pkgs.gnutls [
+    (configure "--disable-hardware-acceleration")
+  ])
+
   (for pkgs.nghttp2 [
     (configure "--disable-app")
     (addCFlag "-Wno-deprecated-literal-operator")
@@ -1080,10 +1084,6 @@ in
 
   (for pkgs.tree-sitter [
     (broken "tries to cross compile rustc")
-  ])
-
-  (for pkgs.gnutls [
-    (broken "too many dependencies")
   ])
 
   {
