@@ -159,6 +159,16 @@ let
     use (old: {
       buildInputs = (old.buildInputs or [ ]) ++ [ x ];
     });
+  removeDepFrom =
+    attrName: pname:
+    use (old: {
+#     "${attrName}" = builtins.filter (drv: drv.pname != pname) old.${attrName};
+      "${attrName}" = builtins.filter (drv: !lib.hasInfix pname drv.name) old.${attrName};
+    });
+  removeDepBuildHost = removeDepFrom "nativeBuildInputs";
+  removeDepBuildHostPropagated = removeDepFrom "propagatedNativeBuildInputs";
+  removeDepHostTarget = removeDepFrom "buildInputs";
+  removeDepHostTargetPropagated = removeDepFrom "propagatedBuildInputs";
 
   patch =
     p:
@@ -371,6 +381,11 @@ let
       serialize
       tool
       link
+      removeDepFrom
+      removeDepBuildHost
+      removeDepBuildHostPropagated
+      removeDepHostTarget
+      removeDepHostTargetPropagated
       patch
       skipPatch
       removeCFlag

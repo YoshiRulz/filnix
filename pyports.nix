@@ -9,6 +9,7 @@ let
   inherit (import ./ports { inherit (pkgs) lib pkgs; })
     for
     arg
+    broken
     skipTests
     ;
 in
@@ -109,6 +110,10 @@ in
 
   (for "pyyaml" [
     (skipTests "slow")
+  ])
+
+  (for "python-magic" [
+    (broken "why does this have no effect???")
   ])
 
   # Custom package - defined inline since it's not in pyprev

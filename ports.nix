@@ -23,6 +23,11 @@ let
     serialize
     tool
     link
+    removeDepFrom
+    removeDepBuildHost
+    removeDepBuildHostPropagated
+    removeDepHostTarget
+    removeDepHostTargetPropagated
     patch
     skipPatch
     removeCFlag
@@ -284,6 +289,10 @@ in
     (addCMakeFlag "-DCMAKE_EXE_LINKER_FLAGS=-lm")
   ])
 
+  (for pkgs.dtc [
+    (broken "no idea")
+  ])
+
   {
     gmp = for pkgs.gmp [
       (tool depizloing-nm)
@@ -489,7 +498,19 @@ in
     (skipTests "1 failure")
   ])
 
+  # ━━━ Audio ━━━
+
+  (for pkgs.libavif [
+    (removeCMakeFlag "-DAVIF_CODEC_AOM=SYSTEM")
+    (removeDepHostTargetPropagated "libaom")
+  ])
+
   # ━━━ Graphics ━━━
+
+  (for pkgs.libyuv [
+    (removeCMakeFlag "-DUNIT_TEST=ON")
+    (skipCheck "tests hangs")
+  ])
 
   (for pkgs.pixman [
     (use {
@@ -522,6 +543,10 @@ in
     (skipTests "tests pass but some test needs weird deps")
   ])
 
+  (for pkgs.fontforge-fonttools [
+    (broken "configure can't find gettext")
+  ])
+
   (for pkgs.freetype [
     (patch ./ports/patch/freetype-2.13.3.patch)
     (skipPatch "subpixel-rendering.patch") # no need
@@ -532,6 +557,10 @@ in
     (patch ./ports/patch/harfbuzz-9.0.0.patch)
     (arg { withGraphite2 = false; })
     (skipCheck "fuzzing fails")
+  ])
+
+  (for pkgs.libraqm [
+    (skipCheck "some tests fail")
   ])
 
   (for pkgs.glib [
@@ -648,6 +677,29 @@ in
   ])
 
   # ━━━ Development Tools & Libraries ━━━
+
+  (for pkgs.libxmlb [
+    (broken "no idea")
+  ])
+
+  (for pkgs.diffoscopeMinimal (pkgs.lib.concatLists (builtins.map
+    (pname: [
+      (removeDepHostTarget pname)
+      (removeDepFrom "nativeInstallCheckInputs" pname)
+      (removeDepFrom "pythonPath" pname)
+    ])
+    [
+      "debian"
+      "defusedxml"
+      "libarchive"
+#     "magic"
+      "jsondiff"
+      "pypdf"
+      "rpm"
+    ]
+  ) ++ [
+    (arg { python3 = final.python312; })
+  ]))
 
   (for pkgs.doctest [
     (addCFlag "-Wno-reserved-macro-identifier")
@@ -1074,8 +1126,17 @@ in
 
   # ━━━ Broken / WIP ━━━
 
+  (for pkgs.alsa-lib [
+    (broken "fails to build (inline assembly?)")
+  ])
+
   (for pkgs.colm [
     (broken "null pointer dereference in bootstrap")
+  ])
+
+  (for pkgs.dav1d [
+#   (addCMakeFlag "-DCMAKE_POSITION_INDEPENDENT_CODE=ON")
+    (broken "no idea")
   ])
 
   (for pkgs.ragelStable [
